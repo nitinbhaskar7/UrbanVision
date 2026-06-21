@@ -62,6 +62,7 @@ const recommendationSchema = {
 
 const parseRecommendation = (data: any): RecommendationResponse => {
   const outputText =
+    data.choices?.[0]?.message?.content ??
     data.output_text ??
     data.output
       ?.flatMap((item: any) => item.content ?? [])
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
   const classification = body.classification || "Unknown"
   const setting = body.setting || "Urban"
   const classPercentages = body.classPercentages ?? {}
-  const model = process.env.OPENAI_MODEL || "gpt-4.1"
+  const model = process.env.OPENAI_MODEL || "openai/gpt-4.1"
 
   const prompt = {
     score,
@@ -104,7 +105,7 @@ export async function POST(request: Request) {
 
   try {
     const response = await fetch(
-      "https://api.openai.com/v1/responses",
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -113,22 +114,30 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify({
           model,
-          instructions:
-            "You are an urban sustainability advisor. Recommend specific, practical next steps based only on the supplied satellite-analysis score, classification, land-cover percentages, and whether the area is urban or non-urban. Return 2-4 priorities, 3-5 next steps, and 1-3 risk notes. Be concise, action-oriented, and avoid claiming field certainty beyond the provided data.",
-          input: `Create recommendations for this analysis JSON:\n${JSON.stringify(
-            prompt,
-            null,
-            2
-          )}`,
-          text: {
-            format: {
-              type: "json_schema",
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: `You are an urban sustainability advisor. Recommend specific, practical next steps based only on the supplied satellite-analysis score, classification, land-cover percentages, and whether the area is urban or non-urban. Return 2-4 priorities, 3-5 next steps, and 1-3 risk notes. Be concise, action-oriented, and avoid claiming field certainty beyond the provided data.\n\nCreate recommendations for this analysis JSON:\n${JSON.stringify(
+                    prompt,
+                    null,
+                    2
+                  )}`,
+                },
+              ],
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
               name: "sustainability_recommendations",
               strict: true,
               schema: recommendationSchema,
             },
           },
-          max_output_tokens: 900,
+          max_tokens: 900,
         }),
       }
     )
