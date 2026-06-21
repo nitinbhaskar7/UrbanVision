@@ -470,6 +470,11 @@ export function MapView() {
             <AnalysisPanel
               results={results}
               year="Current"
+              setting={
+                selectedType === "Urban"
+                  ? "Urban"
+                  : "Non-Urban"
+              }
             />
           )}
         </div>

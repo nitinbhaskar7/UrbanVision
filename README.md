@@ -14,6 +14,15 @@ pnpm dev
 bun dev
 ```
 
+To enable LLM recommendations after a sustainability scan, add these to `.env.local`:
+
+```bash
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-4.1
+```
+
+`OPENAI_MODEL` is optional. The app calls the server-side `/api/recommendations` route, so the API key is not exposed to the browser.
+
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
